@@ -96,6 +96,29 @@ annotator.configure(test='Mann-Whitney', text_format='star', loc='outside')
 annotator.apply_and_annotate()
 ```
 
+### Display adjusted p-values
+
+With `comparisons_correction="fdr_bh"`, `"fdr_by"`, or `"holm"`, the
+labels use raw p-values. The correction determines which comparisons remain
+significant. A label can gain an `ns` marker when its raw p-value is significant
+and its corrected decision is nonsignificant. With `"bonferroni"`, the labels
+use the adjusted p-values.
+
+To display Benjamini-Hochberg adjusted p-values, compute them over the full
+set of comparisons you want to correct together. Supply one raw p-value per
+pair, in the same order as `pairs`. After constructing the `Annotator`, set
+`comparisons_correction=None` so each value is adjusted once.
+
+```python
+from statsmodels.stats.multitest import multipletests
+
+_, adjusted_pvalues, _, _ = multipletests(raw_pvalues, method="fdr_bh")
+annotator.configure(
+    comparisons_correction=None, text_format="full", show_test_name=False
+)
+annotator.set_pvalues_and_annotate(adjusted_pvalues)
+```
+
 ## Examples
 
 ![Example 2](https://raw.githubusercontent.com/trevismd/statannotations/master/usage/example_hue_layout.png)
