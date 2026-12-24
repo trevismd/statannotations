@@ -1,3 +1,8 @@
+## Unreleased
+
+- Warn when `data` is a Polars `DataFrame`, which is not supported
+  ([#178](https://github.com/trevismd/statannotations/issues/178)).
+
 ## v0.7
 ### v0.7.2
 ### Features
