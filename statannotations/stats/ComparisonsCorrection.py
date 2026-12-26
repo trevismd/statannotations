@@ -198,10 +198,11 @@ class ComparisonsCorrection(object):
 
         return result if got_pvalues_in_array else result[0]
 
-    def _apply_type1_comparisons_correction(self, test_result_list):
+    def _apply_type1_comparisons_correction(self, test_result_list,
+                                            num_comparisons=None):
         original_pvalues = [result.pvalue for result in test_result_list]
 
-        significant_pvalues = self(original_pvalues)
+        significant_pvalues = self(original_pvalues, num_comparisons)
         for is_significant, result in zip(significant_pvalues,
                                           test_result_list):
             result.correction_method = self.name
@@ -214,10 +215,11 @@ class ComparisonsCorrection(object):
                     result.pvalue < self.alpha
                     or np.isclose(result.pvalue, self.alpha))
 
-    def apply(self, test_result_list):
+    def apply(self, test_result_list, num_comparisons=None):
 
         if self.type == 1:
-            self._apply_type1_comparisons_correction(test_result_list)
+            self._apply_type1_comparisons_correction(test_result_list,
+                                                     num_comparisons)
 
         else:
             self._apply_type0_comparisons_correction(test_result_list)

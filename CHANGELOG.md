@@ -1,4 +1,9 @@
 ## v0.7
+### Unreleased
+### Fixes
+- Use `num_comparisons` in `set_pvalues` and in the Holm, Benjamini-Hochberg
+  and Benjamini-Yekutieli corrections
+
 ### v0.7.2
 ### Features
 - Add option to capitalize "p" in annotations 

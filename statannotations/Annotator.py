@@ -483,7 +483,8 @@ class Annotator:
                     group_struct1, group_struct2, num_comparisons,
                     **stats_params)
             else:
-                result = self._get_custom_results(group_struct1, pvalues)
+                result = self._get_custom_results(group_struct1, pvalues,
+                                                  num_comparisons)
 
             result.group1 = group1
             result.group2 = group2
@@ -493,7 +494,8 @@ class Annotator:
                                                formatter=self.pvalue_format))
 
         # Perform other types of correction methods for multiple testing
-        self._apply_comparisons_correction(test_result_list)
+        self._apply_comparisons_correction(test_result_list,
+                                           num_comparisons)
 
         return test_result_list
 
@@ -618,10 +620,16 @@ class Annotator:
                 "`text_annot_custom` should be of same length as `pairs`."
             )
 
-    def _apply_comparisons_correction(self, annotations):
+    def _apply_comparisons_correction(self, annotations,
+                                      num_comparisons=None):
         if self.comparisons_correction is None:
             return
-        self.comparisons_correction.apply([annotation.data for annotation in annotations])
+        # A manually specified number smaller than the number of annotations
+        # only triggers a warning; it cannot be used to correct all of them
+        if num_comparisons is not None and num_comparisons < len(annotations):
+            num_comparisons = None
+        self.comparisons_correction.apply(
+            [annotation.data for annotation in annotations], num_comparisons)
 
     def _get_stat_result_from_test(self, group_struct1, group_struct2,
                                    num_comparisons,
@@ -643,11 +651,12 @@ class Annotator:
     def _value_for_group_struct(values, group_struct):
         return values[group_struct['i_group_pair']]
 
-    def _get_custom_results(self, group_struct1, pvalues) -> StatResult:
+    def _get_custom_results(self, group_struct1, pvalues,
+                            num_comparisons) -> StatResult:
         pvalue = self._value_for_group_struct(pvalues, group_struct1)
 
         if self.has_type0_comparisons_correction():
-            pvalue = self.comparisons_correction(pvalue, len(pvalues))
+            pvalue = self.comparisons_correction(pvalue, num_comparisons)
 
         result = StatResult(
             'Custom statistical test',
